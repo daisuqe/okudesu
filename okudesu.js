@@ -2607,3 +2607,8 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 })();
+
+// Offline play: register the service worker (http/https only; not when opened as a local file)
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
