@@ -1,0 +1,11 @@
+{
+  "name": "OKUDESU",
+  "short_name": "OKUDESU",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#050812",
+  "theme_color": "#050812",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

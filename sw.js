@@ -1,7 +1,7 @@
 // OKUDESU service worker: lets the game start and play without a network connection.
 // Network first (so a new version is picked up as soon as you are online), falling back to the saved copy.
 // Only this site's files are handled; the online ranking (another domain) is left to the network.
-const CACHE = 'okudesu-v1';
+const CACHE = 'okudesu-v2';
 const CORE = [
   './',
   'index.html',
@@ -9,6 +9,7 @@ const CORE = [
   'okudesu_audio.js',
   'favicon-16.png',
   'apple-touch-icon.png',
+  'manifest.webmanifest',
   'vendor/three.min.js',
   'vendor/LineSegmentsGeometry.js',
   'vendor/LineMaterial.js',
