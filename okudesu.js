@@ -1624,6 +1624,24 @@ function detectLang() {
   return l.startsWith('ja') ? 'ja' : l.startsWith('ko') ? 'ko' : l.startsWith('zh') ? 'zh' : 'en';
 }
 // Lines starting with '#' are headings.
+// Offline play (service worker). Off by default; the choice is kept in localStorage.
+const Offline = {
+  ok: 'serviceWorker' in navigator && /^https?:$/.test(location.protocol),
+  on: localStorage.getItem('okudesu_offline') === '1',
+  toggle() {
+    this.on = !this.on;
+    try { localStorage.setItem('okudesu_offline', this.on ? '1' : '0'); } catch (e) {}
+    this.apply();
+  },
+  apply() {
+    if (!this.ok) return;
+    if (this.on) { navigator.serviceWorker.register('sw.js').catch(() => {}); return; }
+    navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+    if (window.caches) caches.keys().then(ks => ks.filter(k => k.startsWith('okudesu-')).forEach(k => caches.delete(k))).catch(() => {});
+  },
+};
+window.addEventListener('load', () => Offline.apply());
+
 function helpLines(lang, mobile) {
   const K = a => Controls.keysText(a);
   const P = a => Controls.padLabel(Controls.pad[a]);
@@ -1660,6 +1678,7 @@ function helpLines(lang, mobile) {
         '一度に多く消すほど、奥の面ほど高得点。全部消すとボーナス。',
         '3面消すごとにレベルが上がり、落下が速くなります。',
         'ブロックが手前まで積み上がるとゲームオーバーです。',
+        'OFFLINE MODE スイッチをオンにすると電波の届かない場所でも遊べます。',
       ],
     },
     ko: {
@@ -1694,6 +1713,7 @@ function helpLines(lang, mobile) {
         '한 번에 많이 지울수록, 안쪽 면일수록 고득점. 전부 지우면 보너스.',
         '3면을 지울 때마다 레벨이 오르고 낙하가 빨라집니다.',
         '블록이 앞쪽까지 쌓이면 게임 오버입니다.',
+        'OFFLINE MODE 스위치를 켜면 전파가 닿지 않는 곳에서도 플레이할 수 있습니다.',
       ],
     },
     zh: {
@@ -1728,6 +1748,7 @@ function helpLines(lang, mobile) {
         '一次消除越多、越深处的面得分越高。全部消除有奖励。',
         '每消除3个面等级提升，下落速度变快。',
         '方块堆到最前面时游戏结束。',
+        '打开 OFFLINE MODE 开关后，在没有信号的地方也能玩。',
       ],
     },
     en: {
@@ -1762,6 +1783,7 @@ function helpLines(lang, mobile) {
         'Clearing more layers at once, and deeper layers, scores more. Clearing everything gives a bonus.',
         'Every 3 layers cleared, the level goes up and blocks fall faster.',
         'The game is over when blocks pile up to the front.',
+        'Turn on the OFFLINE MODE switch to play where there is no signal.',
       ],
     },
   }[lang];
@@ -2001,6 +2023,7 @@ const Menu = {
         const it = [[`SOUND: ${Game.muted ? 'OFF' : 'ON'}`, () => Game.toggleSound(), () => Game.toggleSound()],
           [`LANGUAGE: ${this.langLabel()}`, () => this.cycleLang(1), d => this.cycleLang(d)]];
         if (!isMobile) it.push(['KEY CONFIG', () => this.open('keys')], ['CONTROLLER CONFIG', () => this.open('pad')]);
+        it.push([`OFFLINE MODE: ${Offline.on ? 'ON' : 'OFF'}`, () => Offline.toggle(), () => Offline.toggle()]);
         it.push(['BACK', () => this.back()]);
         return it;
       }
@@ -2608,7 +2631,3 @@ requestAnimationFrame(frame);
 
 })();
 
-// Offline play: register the service worker (http/https only; not when opened as a local file)
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
-}
